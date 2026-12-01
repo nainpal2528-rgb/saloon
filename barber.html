@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="CUTSYNC smart salon booking and queue experience">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <title>CUTSYNC · Barber Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="barber-page" data-role="barber">
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="CUTSYNC home">
+        <span class="brand-mark">C</span>
+        <span>CUT<span>SYNC</span><small>SMART SALON EXPERIENCE</small></span>
+      </a>
+      <div class="topbar-right">
+        <span class="live-indicator"><i></i> System online</span>
+        <button class="btn btn-outline btn-small notification-enable" id="enableNotifications" type="button">Enable notifications</button>
+        <button class="icon-btn" id="resetDemo" title="Reset demo" aria-label="Reset demo">↻</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">Less waiting. More styling.</span>
+          <h1>Your time.<br><em>Your style.</em></h1>
+          <p>Book your visit, check your estimated turn and arrive before it’s your time. No waiting in line and no advance payment.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-go="customer">Book your visit <span>↗</span></button>
+            <span class="micro-note">Free booking · Pay after your service</span>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-top"><span>Live salon status</span><span class="live-pill"><i></i> Live demo</span></div>
+          <div class="hero-stats">
+            <div><strong id="heroBarbers">2</strong><small>Barber</small></div>
+            <div><strong id="heroWaiting">0</strong><small>In queue</small></div>
+            <div><strong id="heroNext">—</strong><small>Next turn</small></div>
+          </div>
+          <div class="barber-mini-list" id="heroBarberList"></div>
+          <div class="hero-card-foot"><span>● Queue updates automatically</span><span>Demo data</span></div>
+        </div>
+        <div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div>
+      </section>
+
+      <nav class="portal-nav" aria-label="Application sections">
+        <button class="nav-tab active" data-view="customer"><span>01</span> Customer</button>
+        <button class="nav-tab" data-view="barber"><span>02</span> Barber mode</button>
+        <button class="nav-tab" data-view="admin"><span>03</span> Admin dashboard</button>
+      </nav>
+
+      <section class="view active" id="view-customer">
+        <div class="section-heading">
+          <div><span class="eyebrow">Your booking</span><h2>Book your visit in a few easy steps.</h2><p>Choose your service and check your estimated wait time.</p></div>
+          <span class="step-chip">No advance payment</span>
+        </div>
+        <div class="customer-layout">
+          <div class="panel booking-panel">
+            <div class="panel-title"><div><span class="step-number">01</span><h3>Choose your service</h3></div><span class="muted">Select one or more</span></div>
+            <div class="service-grid" id="serviceGrid"></div>
+            <div class="panel-divider"></div>
+            <div class="panel-title"><div><span class="step-number">02</span><h3>Choose your barber</h3></div><span class="muted">Or let us pick for you</span></div>
+            <div class="barber-choice" id="barberChoices"></div>
+            <label class="field-label" for="customerName">Your name</label>
+            <input id="customerName" class="text-input" type="text" placeholder="e.g. Rahul Sharma" maxlength="50">
+            <label class="field-label" for="customerPhone">Mobile number</label>
+            <input id="customerPhone" class="text-input" type="tel" inputmode="numeric" placeholder="Enter your 10-digit mobile number" maxlength="10">
+            <button class="btn btn-primary btn-wide" id="confirmBooking">Confirm free booking <span>→</span></button>
+            <p class="form-footnote">No payment now. Pay at the salon after your service.</p>
+          </div>
+
+          <aside class="panel summary-panel">
+            <div class="summary-head"><span class="eyebrow">Booking summary</span><span class="summary-icon">✦</span></div>
+            <div id="selectedSummary" class="selected-summary"><div class="empty-state">Choose a service to see your booking details and estimated time.</div></div>
+            <div class="summary-total"><span>Duration</span><strong id="totalDuration">0 min</strong></div>
+            <div class="summary-total"><span>Total price</span><strong id="totalPrice">₹0</strong></div>
+            <div class="estimate-box">
+              <span class="estimate-label">Your estimated turn</span>
+              <strong id="bookingEta">—</strong>
+              <small id="bookingEtaNote">Select a service to see your estimated time.</small>
+            </div>
+            <div class="trust-row"><span>✓ Free booking</span><span>✓ Live queue</span><span>✓ Pay later</span></div>
+          </aside>
+        </div>
+
+        <div class="booking-result panel hidden" id="bookingResult">
+          <div class="result-check">✓</div>
+          <div class="result-copy"><span class="eyebrow">Booking confirmed</span><h3>You’re all set! Your spot is booked.</h3><p id="resultMessage">Your booking details are ready.</p></div>
+          <div class="result-token"><small>Your token</small><strong id="resultToken">CS-001</strong><small id="resultEta">Time —</small></div>
+          <button class="btn btn-dark" id="showMyBooking">View my booking</button>
+        </div>
+
+        <div class="panel tracking-panel hidden" id="trackingPanel">
+          <div class="panel-title"><div><span class="step-number">03</span><h3>Live booking updates</h3></div><span class="status-pill" id="myStatus">Waiting</span></div>
+          <div class="tracking-grid">
+            <div class="tracking-time"><span class="eyebrow">Your estimated turn</span><strong id="trackingEta">—</strong><small id="trackingCountdown">Calculating your estimated turn…</small></div>
+            <div class="tracking-meta"><div><small>Token</small><strong id="trackingToken">—</strong></div><div><small>Barber</small><strong id="trackingBarber">—</strong></div><div><small>Ahead of you</small><strong id="trackingAhead">—</strong></div></div>
+          </div>
+          <div class="notice-box" id="trackingNotice">We’ll notify you when your turn is getting close.</div>
+          <div class="tracking-actions">
+            <button class="btn btn-outline" id="lateFive">I’m running 10 minutes late</button>
+            <button class="btn btn-outline" id="requestReschedule">Request another time</button>
+            <button class="btn btn-outline" id="newToken">Rejoin queue with a new token</button>
+          </div>
+          <div class="chat-box">
+            <div class="chat-heading"><div><h3>Chat with your barber</h3><p>Ask a question or message us about your booking.</p></div><span class="chat-online"><i></i> Demo connection</span></div>
+            <div class="chat-messages" id="customerChatMessages"><div class="chat-empty">Your messages will appear here.</div></div>
+            <form class="chat-compose" id="customerChatForm"><input id="customerChatInput" class="text-input" placeholder="Message your barber…" maxlength="300"><button class="btn btn-primary" type="submit">Send</button></form>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-barber">
+        <div class="section-heading">
+          <div><span class="eyebrow">Barber panel</span><h2>Your day, all in one place.</h2><p>Start services, update timings and reply to customer messages.</p></div>
+          <span class="step-chip green-chip">2 barbers online</span>
+        </div>
+        <div class="barber-toolbar"><label for="barberSelect">Select barber</label><select id="barberSelect" class="select-input"><option value="b1">Rahul · Barber 01</option><option value="b2">Arjun · Barber 02</option></select><span class="muted">Demo changes will appear in the queue</span></div>
+        <div class="barber-work-grid">
+          <div class="panel">
+            <div class="panel-title"><div><span class="step-number">01</span><h3>Currently serving</h3></div><span class="status-pill" id="barberStatus">Available</span></div>
+            <div id="currentServiceCard" class="current-service-card"><div class="empty-state">No active service right now. The next customer will appear here.</div></div>
+            <div class="quick-actions">
+              <button class="btn btn-primary" id="startService">Start service</button>
+              <button class="btn btn-outline" id="completeService">Complete service</button>
+            </div>
+            <div class="delay-controls">
+              <h4>Running behind?</h4><p>Add extra time to update customer ETAs and upcoming bookings.</p>
+              <div class="delay-buttons"><button data-delay="5">+5 min</button><button data-delay="10">+10 min</button><button data-delay="15">+15 min</button><button data-delay="20">+20 min</button></div>
+            </div>
+            <div class="break-row"><span><strong>Take a break</strong><small>New bookings will pause while you’re on a break.</small></span><button class="btn btn-outline btn-small" id="toggleBreak">Start break</button></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><div><span class="step-number">02</span><h3>Upcoming customers</h3></div><span class="muted" id="barberQueueCount">0 Customer</span></div>
+            <div class="queue-list" id="barberQueueList"><div class="empty-state">No customers are waiting right now.</div></div>
+          </div>
+        </div>
+        <div class="panel barber-chat-panel">
+          <div class="panel-title"><div><span class="step-number">03</span><h3>Customer messages</h3></div><span class="chat-online"><i></i> Demo inbox</span></div>
+          <div class="inbox-layout"><div class="inbox-list" id="inboxList"><div class="empty-state">Customer messages will appear here.</div></div><div class="inbox-thread"><div class="chat-messages" id="barberChatMessages"><div class="chat-empty">Select a chat to reply.</div></div><form class="chat-compose" id="barberChatForm"><input id="barberChatInput" class="text-input" placeholder="Write a reply to the customer…" maxlength="300"><button class="btn btn-primary" type="submit">Send reply</button></form></div></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-admin">
+        <div class="section-heading">
+          <div><span class="eyebrow">Admin dashboard</span><h2>Everything at a glance.</h2><p>Track both barbers, bookings, delays and payments.</p></div>
+          <span class="step-chip">Admin overview</span>
+        </div>
+        <div class="admin-stats" id="adminStats"></div>
+        <div class="admin-grid">
+          <div class="panel">
+            <div class="panel-title"><div><span class="step-number">01</span><h3>Barber availability</h3></div><span class="muted">Today</span></div>
+            <div id="adminBarbers" class="admin-barbers"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><div><span class="step-number">02</span><h3>All bookings</h3></div><span class="muted">Demo data</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Token</th><th>Customer</th><th>Barber</th><th>Time / status</th><th>Payment</th></tr></thead><tbody id="adminBookings"></tbody></table></div>
+          </div>
+        </div>
+        <div class="panel admin-notifications">
+          <div class="panel-title"><div><span class="step-number">03</span><h3>Recent activity</h3></div><span class="muted">Latest updates</span></div>
+          <div id="activityFeed" class="activity-feed"></div>
+        </div>
+      </section>
+    </main>
+    <footer><span>© 2026 CUTSYNC</span><span>Smart queue · Your time · Better experience</span><span>Frontend demo</span></footer>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="js/notifications.js"></script>
+  <script src="js/role-page.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/queue.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
